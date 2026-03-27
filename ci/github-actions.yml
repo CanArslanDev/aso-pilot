@@ -1,0 +1,114 @@
+# ASO Pilot — GitHub Actions Weekly Report
+#
+# This workflow runs a weekly ASO report using Claude Code.
+#
+# LIMITATIONS:
+# - Astro MCP requires localhost access (macOS app) — WILL NOT WORK in GitHub Actions
+# - ASC CLI requires local binary + Keychain auth — WILL NOT WORK in GitHub Actions
+# - gplay CLI requires local binary — WILL NOT WORK in GitHub Actions
+# - RevenueCat MCP is a remote API — WORKS in GitHub Actions
+#
+# This means the GitHub Actions workflow can only generate a partial report
+# (revenue metrics only). For full ASO reports including keyword rankings
+# and metadata management, use the local cron/launchd approach instead.
+#
+# USE CASE: Automated revenue tracking and trend monitoring committed to the repo.
+# For keyword and metadata work, run locally via ci/weekly-report.sh.
+
+name: Weekly ASO Report
+
+on:
+  schedule:
+    # Every Monday at 9:00 AM UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+    # Allow manual trigger from GitHub UI
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      # Create a temporary .mcp.json with RevenueCat config
+      # The API key is stored as a GitHub Actions secret
+      - name: Configure RevenueCat MCP
+        if: ${{ secrets.REVENUECAT_V2_API_KEY != '' }}
+        run: |
+          cat > .mcp.json << 'MCPEOF'
+          {
+            "mcpServers": {
+              "revenuecat": {
+                "type": "http",
+                "url": "https://mcp.revenuecat.ai/mcp",
+                "headers": {
+                  "Authorization": "Bearer ${{ secrets.REVENUECAT_V2_API_KEY }}"
+                }
+              }
+            }
+          }
+          MCPEOF
+
+      - name: Generate revenue report
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "Generate a weekly revenue report for the ASO Pilot project. \
+          Read config/app.yaml for app details. \
+          Use RevenueCat MCP to pull revenue metrics (MRR, subscribers, trials, churn). \
+          Compare with the most recent report in data/reports/ if one exists. \
+          Save the report to data/reports/weekly_report_$(date +%Y-%m-%d).md \
+          Note: Astro, ASC, and gplay are not available in this CI environment. \
+          Only include revenue metrics in the report. Mark keyword sections as \
+          'Requires local execution — run ci/weekly-report.sh for full report.' \
+          Save a history entry to history/$(date +%Y-%m-%d)_weekly-check-ci.json" \
+              --allowedTools "Bash(read_only),Read,Write,Glob,Grep,mcp__revenuecat__get-overview-metrics,mcp__revenuecat__get-chart-data"
+
+      - name: Clean up MCP config
+        if: always()
+        run: rm -f .mcp.json
+
+      - name: Commit report to repository
+        run: |
+          git config user.name "ASO Pilot Bot"
+          git config user.email "aso-pilot[bot]@users.noreply.github.com"
+          git add data/reports/ history/
+          # Only commit if there are changes
+          if git diff --staged --quiet; then
+            echo "No new report generated — nothing to commit."
+          else
+            git commit -m "chore: weekly ASO revenue report $(date +%Y-%m-%d)"
+            git push
+          fi
+
+# SETUP INSTRUCTIONS:
+#
+# 1. Add the following secrets to your GitHub repository:
+#    Settings → Secrets and variables → Actions → New repository secret
+#
+#    - ANTHROPIC_API_KEY: Your Anthropic API key for Claude
+#    - REVENUECAT_V2_API_KEY: Your RevenueCat V2 API secret key (optional)
+#
+# 2. Ensure config/app.yaml is committed to the repository
+#    (it should NOT contain secrets — only app metadata)
+#
+# 3. The workflow will create reports in data/reports/ and history/
+#    Make sure these directories exist in the repo (even if empty, add a .gitkeep)
+#
+# 4. For full ASO reports (keywords + metadata), use local execution:
+#    - macOS: ci/launchd-template.plist
+#    - Linux/macOS: crontab with ci/weekly-report.sh

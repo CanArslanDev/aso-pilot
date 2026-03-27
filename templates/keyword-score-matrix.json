@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "ASO Pilot Keyword Score Matrix",
+  "description": "Scored keyword data for a specific store and date. Saved to data/scores/keyword_scores_YYYY-MM-DD.json",
+  "type": "object",
+  "required": ["date", "store", "scoring_formula", "keywords"],
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date of the scoring run",
+      "example": "2026-03-26"
+    },
+    "store": {
+      "type": "string",
+      "description": "App Store country code (e.g., us, de, tr, jp)",
+      "example": "us"
+    },
+    "locale": {
+      "type": "string",
+      "description": "Locale code used for this research (e.g., en-US, de-DE)",
+      "example": "en-US"
+    },
+    "app_store_id": {
+      "type": "string",
+      "description": "App Store ID of the app being optimized"
+    },
+    "scoring_formula": {
+      "type": "string",
+      "description": "Formula used to compute the composite score",
+      "default": "(popularity * 0.35) + ((100 - difficulty) * 0.25) + (competitor_presence * 0.20) + (relevance * 0.20)"
+    },
+    "priority_thresholds": {
+      "type": "object",
+      "description": "Score thresholds for priority classification",
+      "properties": {
+        "A": { "type": "string", "default": ">= 70" },
+        "B": { "type": "string", "default": "50 - 69" },
+        "C": { "type": "string", "default": "30 - 49" },
+        "skip": { "type": "string", "default": "< 30" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "Aggregate stats for this scoring run",
+      "properties": {
+        "total_keywords": { "type": "integer" },
+        "priority_a_count": { "type": "integer" },
+        "priority_b_count": { "type": "integer" },
+        "priority_c_count": { "type": "integer" },
+        "skipped_count": { "type": "integer" },
+        "avg_score": { "type": "number" },
+        "keywords_with_rank": { "type": "integer" },
+        "keywords_in_metadata": { "type": "integer" }
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "description": "Scored keywords sorted by score descending",
+      "items": {
+        "type": "object",
+        "required": ["keyword", "popularity", "difficulty", "relevance", "score", "priority"],
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "The keyword or phrase"
+          },
+          "popularity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Astro popularity score (0-100). Higher = more search volume."
+          },
+          "difficulty": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Astro difficulty score (0-100). Higher = harder to rank."
+          },
+          "competitor_presence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "How many direct competitors rank for this keyword (0-100 normalized). 100 = all competitors rank."
+          },
+          "relevance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "How relevant the keyword is to the app (0-100). Manual or AI-assessed."
+          },
+          "score": {
+            "type": "number",
+            "description": "Composite score computed from the scoring formula"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["A", "B", "C", "skip"],
+            "description": "Priority classification based on score thresholds"
+          },
+          "current_rank": {
+            "type": ["integer", "null"],
+            "description": "Current rank in App Store search results (null = not ranked)"
+          },
+          "previous_rank": {
+            "type": ["integer", "null"],
+            "description": "Rank from the previous scoring run (null = not ranked or no previous data)"
+          },
+          "rank_change": {
+            "type": ["integer", "null"],
+            "description": "Positions gained (+) or lost (-) since last run"
+          },
+          "in_metadata": {
+            "type": "boolean",
+            "description": "Whether this keyword (or its components) currently appears in the app's metadata"
+          },
+          "placement": {
+            "type": ["string", "null"],
+            "enum": ["title", "subtitle", "keywords", "description", "short_description", "full_description", null],
+            "description": "Where the keyword is placed in metadata (null = not placed)"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional notes about the keyword (e.g., 'new this cycle', 'competitor moved up')"
+          }
+        }
+      }
+    }
+  }
+}

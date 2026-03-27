@@ -1,0 +1,21 @@
+# App config (contains app IDs and paths)
+config/app.yaml
+config/*.yaml
+!config/app.example.yaml
+
+# MCP config (contains API keys)
+.mcp.json
+
+# Auto-generated data
+data/
+history/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo

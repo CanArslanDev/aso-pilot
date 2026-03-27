@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ASO Pilot — macOS launchd Template for Weekly ASO Checks
+
+  This plist schedules the weekly ASO report to run every Monday at 9:00 AM.
+
+  INSTALLATION:
+  1. Copy this file and customize the paths:
+     cp ci/launchd-template.plist ~/Library/LaunchAgents/com.aso-pilot.weekly-check.plist
+
+  2. Edit the copied file — replace ALL placeholder paths:
+     - /path/to/aso-pilot  →  your actual project path (e.g., /Users/you/Documents/GitHub/aso-pilot)
+     - /path/to/claude     →  result of `which claude` (e.g., /opt/homebrew/bin/claude)
+
+  3. Load the agent:
+     launchctl load ~/Library/LaunchAgents/com.aso-pilot.weekly-check.plist
+
+  4. Verify it's loaded:
+     launchctl list | grep aso-pilot
+
+  MANAGEMENT:
+  - Unload:   launchctl unload ~/Library/LaunchAgents/com.aso-pilot.weekly-check.plist
+  - Run now:  launchctl start com.aso-pilot.weekly-check
+  - Check log: cat /path/to/aso-pilot/ci/weekly-report.log
+
+  REQUIREMENTS:
+  - Astro macOS app must be running for keyword data
+  - claude CLI must be installed and authenticated
+  - config/app.yaml must exist in the project
+
+  NOTE: launchd will run missed schedules when the Mac wakes up. If your Mac was
+  asleep on Monday at 9 AM, the job will run when it next wakes.
+-->
+<plist version="1.0">
+<dict>
+    <!-- Unique identifier for this scheduled job -->
+    <key>Label</key>
+    <string>com.aso-pilot.weekly-check</string>
+
+    <!-- Use the shell script wrapper instead of calling claude directly -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/path/to/aso-pilot/ci/weekly-report.sh</string>
+    </array>
+
+    <!-- Working directory -->
+    <key>WorkingDirectory</key>
+    <string>/path/to/aso-pilot</string>
+
+    <!-- Schedule: Every Monday at 9:00 AM local time -->
+    <!-- Weekday: 1 = Monday -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>1</integer>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- Log stdout and stderr -->
+    <key>StandardOutPath</key>
+    <string>/path/to/aso-pilot/ci/weekly-report.log</string>
+    <key>StandardErrorPath</key>
+    <string>/path/to/aso-pilot/ci/weekly-report.log</string>
+
+    <!-- Inherit user environment (needed for PATH to find claude, asc, etc.) -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>/Users/YOUR_USERNAME</string>
+    </dict>
+
+    <!-- Do not restart on failure -->
+    <key>KeepAlive</key>
+    <false/>
+
+    <!-- Allow the job to run for up to 30 minutes -->
+    <key>TimeOut</key>
+    <integer>1800</integer>
+</dict>
+</plist>

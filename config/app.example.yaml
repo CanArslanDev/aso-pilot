@@ -1,0 +1,73 @@
+# ASO Pilot — App Configuration
+#
+# For each app you manage, copy this file:
+#   cp config/app.example.yaml config/my-app.yaml
+#
+# The filename (without .yaml) becomes the app identifier used for:
+#   - data/<app-name>/     (keyword data, scores, backups)
+#   - history/<app-name>/  (change logs)
+#
+# Config files are git-ignored to protect sensitive information.
+
+# === App Identity ===
+app_name: "My App Name"
+bundle_id: com.example.myapp           # iOS bundle ID
+app_store_id: "1234567890"             # Apple App Store ID
+gplay_package: com.example.myapp       # Google Play package name
+category: Productivity                  # Primary App Store category
+
+# === Tool Authentication ===
+asc_profile: "My App"                  # ASC CLI auth profile name (from: asc auth list)
+gplay_binary: ~/path/to/gplay          # Path to gplay CLI binary
+# gplay_service_account: ~/path/to/service-account.json  # Only needed if different per app
+
+# === Target Locales ===
+# Use App Store locale codes. Google Play equivalents are mapped automatically.
+locales:
+  - en-US
+  - de-DE
+  - fr-FR
+  - es-ES
+  - pt-BR
+  - ja
+  - ko
+  - zh-Hans
+  - zh-Hant
+  - tr
+
+# === Competitors ===
+# Main competitors for keyword gap analysis.
+# Find App Store IDs via Astro or search_app_store.
+competitors:
+  - name: "Competitor 1"
+    app_store_id: "1111111111"
+  - name: "Competitor 2"
+    app_store_id: "2222222222"
+  - name: "Competitor 3"
+    app_store_id: "3333333333"
+
+# === Feature Keywords ===
+# Core features of your app — used as keyword seeds for research.
+features:
+  - feature one
+  - feature two
+  - feature three
+
+# === Source Code Integration (Optional) ===
+# If provided, Claude can read localization files and feature code
+# to extract keyword seeds and verify translations.
+# project_path: ~/Documents/GitHub/my-app
+
+# === RevenueCat (Optional) ===
+# Project ID for revenue analytics. API key goes in .mcp.json.
+# revenuecat_project_id: projXXXXXXXX
+
+# === Subscription Tiers (Optional) ===
+# Helps Claude understand your monetization for paywall-related ASO.
+# subscriptions:
+#   - name: Free
+#     price: "$0"
+#     features: ["basic access", "ads"]
+#   - name: Pro
+#     price: "$9.99/month"
+#     features: ["all features", "no ads"]

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "ASO Pilot Changelog Entry",
+  "description": "Schema for history entries saved to history/YYYY-MM-DD_action-type.json",
+  "type": "object",
+  "required": ["date", "action", "tools_used", "app_config", "summary", "changes"],
+  "properties": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO date of the action (YYYY-MM-DD)",
+      "example": "2026-03-26"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "full-cycle",
+        "keyword-research",
+        "metadata-optimize",
+        "localization-audit",
+        "whats-new",
+        "new-locale",
+        "rollback",
+        "weekly-check",
+        "competitor-analysis",
+        "first-run",
+        "rating-strategy",
+        "custom"
+      ],
+      "description": "Type of ASO action performed"
+    },
+    "tools_used": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["astro", "asc", "gplay", "revenuecat"]
+      },
+      "description": "Which tools were used during this session"
+    },
+    "app_config": {
+      "type": "string",
+      "default": "config/app.yaml",
+      "description": "Path to the app configuration file used"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Brief human-readable description of what was done"
+    },
+    "version": {
+      "type": "string",
+      "description": "App version number, if this action was tied to a release (e.g., whats-new)"
+    },
+    "features": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of features included in a version release"
+    },
+    "locale_added": {
+      "type": "string",
+      "description": "Locale code if this was a new-locale action"
+    },
+    "rollback_details": {
+      "type": "object",
+      "description": "Details specific to rollback actions",
+      "properties": {
+        "backup_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "reason": { "type": "string" },
+        "locales_rolled_back": { "type": "array", "items": { "type": "string" } },
+        "stores": { "type": "array", "items": { "type": "string", "enum": ["app_store", "google_play"] } },
+        "pre_rollback_backup": { "type": "string" }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "description": "Detailed breakdown of changes made",
+      "properties": {
+        "app_store": {
+          "type": "object",
+          "properties": {
+            "keywords_updated": { "type": "array", "items": { "type": "string" } },
+            "descriptions_fixed": { "type": "array", "items": { "type": "string" } },
+            "new_locales": { "type": "array", "items": { "type": "string" } },
+            "promotional_text_updated": { "type": "array", "items": { "type": "string" } },
+            "whats_new_updated": { "type": "array", "items": { "type": "string" } },
+            "subtitles_updated": { "type": "array", "items": { "type": "string" } },
+            "titles_updated": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "google_play": {
+          "type": "object",
+          "properties": {
+            "listings_updated": { "type": "array", "items": { "type": "string" } },
+            "new_locales": { "type": "array", "items": { "type": "string" } },
+            "descriptions_fixed": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "astro": {
+          "type": "object",
+          "properties": {
+            "keywords_added": {
+              "type": "object",
+              "additionalProperties": { "type": "integer" },
+              "description": "Map of store code to number of keywords added"
+            },
+            "tags_created": { "type": "array", "items": { "type": "string" } },
+            "baseline_updated": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "metrics_snapshot": {
+      "type": "object",
+      "description": "Point-in-time metrics captured during this session",
+      "properties": {
+        "keywords_tracked": { "type": "integer" },
+        "keywords_ranked": { "type": "integer" },
+        "keywords_top_10": { "type": "integer" },
+        "keywords_top_3": { "type": "integer" },
+        "new_rankings": { "type": "integer" },
+        "lost_rankings": { "type": "integer" },
+        "mrr": { "type": "number" },
+        "active_subscribers": { "type": "integer" },
+        "active_trials": { "type": "integer" },
+        "active_users": { "type": "integer" },
+        "churn_rate": { "type": "number" }
+      }
+    },
+    "recommendations_for_next": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Actionable recommendations for the next ASO session"
+    }
+  }
+}
